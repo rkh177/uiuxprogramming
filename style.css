@@ -2,6 +2,25 @@
   box-sizing: border-box;
 }
 
+/* 11주차 · 본문 바로가기 링크 */
+.skip-link {
+  position: fixed;
+  top: 8px;
+  left: 8px;
+  z-index: 10;
+  padding: 10px 14px;
+  border: 2px solid #5b50c8;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #292a31;
+  font-weight: 700;
+  transform: translateY(-160%);
+}
+
+.skip-link:focus-visible {
+  transform: translateY(0);
+}
+
 body {
   margin: 0;
   color: #292a31;
@@ -745,6 +764,14 @@ body.dark .rating-result {
 .filter-button.is-active:hover {
   background: #4038a5;
   border-color: #4038a5;
+}
+
+/* 11주차 · 현재 메뉴·필터 밑줄 (색 외 시각 단서 추가) */
+.main-nav a[aria-current="page"],
+.filter-button[aria-pressed="true"] {
+  font-weight: 800;
+  text-decoration: underline;
+  text-underline-offset: 6px;
 }
 
 .menu-toggle:hover {

@@ -367,6 +367,7 @@ ratingEditButton.addEventListener("click", openRatingDialog);
 
 ratingCancel.addEventListener("click", () => {
   ratingDialog.close();
+  ratingOpenButton.focus();
 });
 
 ratingSubmit.addEventListener("click", () => {
@@ -386,6 +387,7 @@ ratingSubmit.addEventListener("click", () => {
   ratingResultComment.textContent = comment;
   ratingResult.hidden = false;
   ratingDialog.close();
+  ratingEditButton.focus();
 });
 
 const navLinks = document.querySelectorAll(".main-nav a");
@@ -405,6 +407,9 @@ function updateCurrentNav() {
       link.removeAttribute("aria-current");
     }
   });
+  const currentLink = document.querySelector('.main-nav a[aria-current="page"]');
+  const pageName = currentLink ? currentLink.textContent.trim() : "홈";
+  document.title = pageName + " | 사내 Local AI 코딩";
 }
 
 window.addEventListener("hashchange", updateCurrentNav);
@@ -414,6 +419,14 @@ menuToggle.addEventListener("click", () => {
   const isOpen = mainNav.classList.toggle("is-open");
   menuToggle.textContent = isOpen ? "메뉴 닫기" : "메뉴 열기";
   menuToggle.setAttribute("aria-expanded", String(isOpen));
+});
+
+document.addEventListener("keydown", (event) => {
+  if (event.key !== "Escape" || !mainNav.classList.contains("is-open")) return;
+  mainNav.classList.remove("is-open");
+  menuToggle.textContent = "메뉴 열기";
+  menuToggle.setAttribute("aria-expanded", "false");
+  menuToggle.focus();
 });
 
 navLinks.forEach((link) => {
@@ -433,6 +446,7 @@ const reviews = [
 const filterButtons = document.querySelectorAll(".filter-button");
 const reviewList = document.querySelector("#review-list");
 const historyEmpty = document.querySelector("#history-empty");
+const historyStatus = document.querySelector("#history-status");
 let currentFilter = "all";
 
 function getVisibleReviews() {
@@ -468,6 +482,11 @@ filterButtons.forEach((button) => {
       item.setAttribute("aria-pressed", String(selected));
     });
     renderReviews();
+    const count = getVisibleReviews().length;
+    const filterName = button.textContent.trim();
+    historyStatus.textContent = count > 0
+      ? `${filterName} 리뷰 ${count}개가 표시됩니다.`
+      : `${filterName} 리뷰가 없습니다. 다른 상태를 선택해 보세요.`;
   });
 });
 
