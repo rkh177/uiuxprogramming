@@ -66,7 +66,21 @@ function handleUserNameInput() {
   userNameCount.textContent = currentLength + " / 10";
 }
 
-userNameInput.addEventListener("input", handleUserNameInput);
+const userNameKey = "user-name-v1";
+
+userNameInput.addEventListener("input", () => {
+  handleUserNameInput();
+  try { sessionStorage.setItem(userNameKey, userNameInput.value); }
+  catch { /* 저장소를 쓸 수 없는 경우 */ }
+});
+
+try {
+  const savedName = sessionStorage.getItem(userNameKey);
+  if (savedName) {
+    userNameInput.value = savedName.slice(0, userNameInput.maxLength > 0 ? userNameInput.maxLength : 10);
+    handleUserNameInput();
+  }
+} catch { /* 저장소를 쓸 수 없는 경우 */ }
 
 function handleAgreeChange() {
   const agreed = agreeCheck.checked;
@@ -152,6 +166,57 @@ const formData = {
 
 let currentReviewStep = 0;
 
+const draftKey = "review-flow-draft-v1";
+const draftStatus = document.querySelector("#draft-status");
+const draftDiscard = document.querySelector("#draft-discard");
+
+function getDraftValues() {
+  return {
+    repoName: repoInput.value,
+    duration: durationRange.value,
+    focus: qnaOption.checked,
+    focusCount: document.querySelector('input[name="qna-count"]:checked')?.value,
+    step: currentReviewStep,
+  };
+}
+
+function hasDraftInput(draft) {
+  return Boolean(draft.repoName || draft.duration !== "1" || draft.focus);
+}
+
+function saveDraft() {
+  const draft = getDraftValues();
+  if (!hasDraftInput(draft)) {
+    clearDraft();
+    return;
+  }
+  try {
+    sessionStorage.setItem(draftKey, JSON.stringify(draft));
+    const msg = "작성 내용을 임시 보관했어요.";
+    if (draftStatus.textContent !== msg) draftStatus.textContent = msg;
+  } catch {
+    draftStatus.textContent =
+      "작성 내용을 임시 보관하지 못했어요. 새로고침하면 작성 내용이 사라질 수 있어요.";
+  }
+}
+
+function readDraft() {
+  try {
+    const draft = JSON.parse(sessionStorage.getItem(draftKey));
+    if (!draft || typeof draft.repoName !== "string") return null;
+    return draft;
+  } catch {
+    return null;
+  }
+}
+
+function clearDraft() {
+  try { sessionStorage.removeItem(draftKey); }
+  catch { /* 저장소를 쓸 수 없는 경우 */ }
+  draftDiscard.hidden = true;
+  draftStatus.textContent = "";
+}
+
 function showStep(index) {
   currentReviewStep = index;
   flowSteps.forEach((step, i) => {
@@ -165,6 +230,7 @@ function showStep(index) {
     heading.tabIndex = -1;
     heading.focus({ preventScroll: true });
   }
+  if (index <= 2) saveDraft();
 }
 
 const reviewDialog = document.querySelector("#review-dialog");
@@ -284,6 +350,7 @@ summaryPrev.addEventListener("click", () => {
 function setSubmitState(loading, message) {
   reviewForm.setAttribute("aria-busy", String(loading));
   finishButton.disabled = loading;
+  draftDiscard.disabled = loading;
   finishButton.textContent = loading ? "저장하는 중…" : "설정 완료하기 →";
   submitStatus.textContent = message;
 }
@@ -322,6 +389,7 @@ reviewForm.addEventListener("submit", async (event) => {
     const repoName = repoInput.value.trim();
     document.querySelector("#complete-message").textContent =
       `'${repoName}' 파일의 리뷰 요청을 저장했습니다. 필요하면 다시 설정할 수 있습니다.`;
+    clearDraft();
     setSubmitState(false, "리뷰 요청이 저장되었습니다.");
     showStep(3);
   } catch {
@@ -558,6 +626,7 @@ filterButtons.forEach((button) => {
 renderReviews();
 
 restartButton.addEventListener("click", () => {
+  clearDraft();
   formData.repoName = "";
   formData.commitCount = "3";
   formData.hasFocus = false;
@@ -585,4 +654,53 @@ restartButton.addEventListener("click", () => {
   ratingResultComment.textContent = "";
   showStep(0);
   repoInput.focus();
+});
+
+reviewForm.addEventListener("input", saveDraft);
+reviewForm.addEventListener("change", saveDraft);
+
+function restoreDraft() {
+  const draft = readDraft();
+  if (!draft) return;
+
+  repoInput.value = draft.repoName.slice(0, repoInput.maxLength > 0 ? repoInput.maxLength : 100);
+  updateRepoExperience();
+
+  const duration = ["0", "1", "2"].includes(draft.duration) ? draft.duration : "1";
+  durationRange.value = duration;
+  durationValue.textContent = durationValues[duration] + "커밋";
+  qnaOption.checked = draft.focus === true;
+  const count = ["1", "2", "3"].includes(String(draft.focusCount)) ? String(draft.focusCount) : "2";
+  document.querySelector(`input[name="qna-count"][value="${count}"]`).checked = true;
+  syncQnaFields();
+
+  const validStep = Number.isInteger(draft.step) && draft.step >= 0 && draft.step <= 2;
+  const step = validStep && repoInput.value.trim().length >= 1 ? draft.step : 0;
+  if (step >= 1) {
+    formData.repoName = repoInput.value.trim();
+    formData.commitCount = durationValues[duration];
+    formData.hasFocus = qnaOption.checked;
+    formData.focusCount = count;
+  }
+  if (step === 2) {
+    summaryTitle.textContent = formData.repoName;
+    summaryDuration.textContent = formData.commitCount + "커밋";
+    summaryQna.textContent = formData.hasFocus ? formData.focusCount + "개 포함" : "미포함";
+  }
+  agreeCheck.checked = true;
+  handleAgreeChange();
+  reviewFlow.hidden = false;
+  showStep(step);
+  draftStatus.textContent = `작성 내용을 불러왔어요. ${step + 1}단계부터 이어서 작성하세요.`;
+  draftDiscard.hidden = false;
+}
+// 브라우저가 체크박스를 임의로 복원해도 동의와 버튼 상태가 어긋나지 않게 먼저 초기화
+agreeCheck.checked = false;
+handleAgreeChange();
+restoreDraft();
+
+draftDiscard.addEventListener("click", () => {
+  if (reviewForm.getAttribute("aria-busy") === "true") return;
+  restartButton.click();
+  draftStatus.textContent = "처음부터 입력할 수 있어요.";
 });

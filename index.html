@@ -161,7 +161,7 @@
           <div class="event-card">
             <h3>AI 데이터 수집 동의</h3>
             <label class="agree-row" for="agreeCheck">
-              <input id="agreeCheck" type="checkbox">
+              <input id="agreeCheck" type="checkbox" autocomplete="off">
               AI 코드 리뷰를 위한 코드 수집에 동의합니다.
             </label>
 
@@ -195,6 +195,11 @@
           <span class="progress_item">2.조건</span>
           <span class="progress_item">3.확인</span>
         </p>
+
+        <div class="draft-notice">
+          <p id="draft-status" role="status" aria-live="polite"></p>
+          <button id="draft-discard" class="button button-secondary" type="button" hidden>처음부터 입력하기</button>
+        </div>
 
         <form id="review-form" novalidate aria-busy="false">
 

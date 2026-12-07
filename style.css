@@ -1092,3 +1092,65 @@ textarea:focus {
   }
   .main-nav a:focus-visible { outline: 3px solid var(--lime); }
 }
+
+/* 13주차: 임시 보관 복구 안내 */
+.draft-notice {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin: 0 0 16px;
+  padding: 14px 18px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface-soft);
+}
+.draft-notice p { margin: 0; }
+.draft-notice:has(p:empty) {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+@media (max-width: 900px) {
+  .draft-notice { flex-wrap: wrap; }
+}
+
+/* 13주차 수정 P-1: 보조 버튼(돌아가기·이전·취소)은 테두리형으로 주요 버튼과 구분 */
+#recording-cancel,
+#rating-cancel,
+#option-prev,
+#summary-prev {
+  border: 2px solid var(--blue);
+  color: var(--blue);
+  background-color: transparent;
+}
+#recording-cancel:hover,
+#rating-cancel:hover,
+#option-prev:hover,
+#summary-prev:hover {
+  background-color: var(--surface-soft);
+}
+
+/* 13주차 수정 P-3·P-2: 중점 항목 선택을 크고 눈에 띄는 카드로 */
+.check-row {
+  align-items: center;
+  padding: 14px 16px;
+  border: 2px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+}
+.check-row input[type="checkbox"] {
+  width: 24px;
+  height: 24px;
+  margin-top: 0;
+}
+.check-row strong {
+  font-size: 18px;
+}
+.check-row small {
+  font-size: 14px;
+}
+.check-row:has(input:checked) {
+  border-color: var(--blue);
+  background: var(--surface-soft);
+}
