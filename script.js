@@ -402,12 +402,12 @@ function updateCurrentNav() {
       : link === navLinks[0];
     link.classList.toggle("is-current", current);
     if (current) {
-      link.setAttribute("aria-current", "page");
+      link.setAttribute("aria-current", "location");
     } else {
       link.removeAttribute("aria-current");
     }
   });
-  const currentLink = document.querySelector('.main-nav a[aria-current="page"]');
+  const currentLink = document.querySelector('.main-nav a[aria-current="location"]');
   const pageName = currentLink ? currentLink.textContent.trim() : "홈";
   document.title = pageName + " | 사내 Local AI 코딩";
 }
@@ -438,9 +438,9 @@ navLinks.forEach((link) => {
 });
 
 const reviews = [
-  { title: "src/components/Button.tsx", complete: true, date: "2026-11-10" },
-  { title: "src/utils/auth.ts", complete: false, date: "2026-11-12" },
-  { title: "src/api/client.ts", complete: true, date: "2026-11-14" },
+  { id: "r1", title: "src/components/Button.tsx", complete: true, date: "2026-11-10" },
+  { id: "r2", title: "src/utils/auth.ts", complete: false, date: "2026-11-12" },
+  { id: "r3", title: "src/api/client.ts", complete: true, date: "2026-11-14" },
 ];
 
 const filterButtons = document.querySelectorAll(".filter-button");
@@ -457,21 +457,90 @@ function getVisibleReviews() {
   });
 }
 
+function createText(tag, className, text) {
+  const el = document.createElement(tag);
+  el.className = className;
+  el.textContent = text;
+  return el;
+}
+
+function createReviewCard(review) {
+  const card = document.createElement("div");
+  card.className = review.complete ? "review-card" : "review-card is-pending";
+  card.setAttribute("role", "listitem");
+
+  const top = document.createElement("div");
+  top.className = "review-card-header";
+  top.append(
+    createText("strong", "review-title", review.title),
+    createText(
+      "span",
+      "review-badge " + (review.complete ? "is-complete" : "is-pending"),
+      review.complete ? "완료" : "대기중",
+    ),
+  );
+
+  const date = new Date(review.date);
+  const dateEl = createText("time", "review-date", "");
+  if (!Number.isNaN(date.getTime())) {
+    dateEl.textContent = new Intl.DateTimeFormat("ko-KR", {
+      year: "numeric", month: "long", day: "numeric",
+    }).format(date);
+    dateEl.dateTime = review.date;
+  }
+
+  const actions = document.createElement("div");
+  actions.className = "review-actions";
+  const openButton = createText("button", "button button-secondary", "내용 보기");
+  openButton.type = "button";
+  openButton.dataset.action = "open";
+  openButton.dataset.id = review.id;
+  const toggleButton = createText(
+    "button", "button button-text",
+    review.complete ? "대기중으로 되돌리기" : "완료 처리하기",
+  );
+  toggleButton.type = "button";
+  toggleButton.dataset.action = "toggle";
+  toggleButton.dataset.id = review.id;
+  actions.append(openButton, toggleButton);
+
+  card.append(top, dateEl, actions);
+  return card;
+}
+
 function renderReviews() {
   const visible = getVisibleReviews();
   reviewList.replaceChildren();
   historyEmpty.hidden = visible.length !== 0;
   reviewList.hidden = visible.length === 0;
-  visible.forEach((r) => {
-    const card = document.createElement("div");
-    card.className = "review-card";
-    card.setAttribute("role", "listitem");
-    const badge = r.complete ? "is-complete" : "is-pending";
-    const label = r.complete ? "완료" : "대기중";
-    card.innerHTML = `<div class="review-card-header"><strong>${r.title}</strong><span class="review-badge ${badge}">${label}</span></div><p class="review-date">${r.date}</p>`;
-    reviewList.appendChild(card);
+  visible.forEach((review) => {
+    reviewList.append(createReviewCard(review));
   });
 }
+
+function announceFilter() {
+  const count = getVisibleReviews().length;
+  const name = document.querySelector('.filter-button[aria-pressed="true"]').textContent.trim();
+  historyStatus.textContent = count > 0
+    ? `${name} 리뷰 ${count}개가 표시됩니다.`
+    : `${name} 리뷰가 없습니다. 다른 상태를 선택해 보세요.`;
+}
+
+reviewList.addEventListener("click", (event) => {
+  const button = event.target.closest("button[data-action]");
+  if (!button) return;
+  const review = reviews.find((r) => r.id === button.dataset.id);
+  if (!review) return;
+  if (button.dataset.action === "open") {
+    historyStatus.textContent =
+      `${review.title} · ${review.complete ? "완료" : "대기중"} · ${review.date}`;
+    return;
+  }
+  if (button.dataset.action !== "toggle") return;
+  review.complete = !review.complete;
+  renderReviews();
+  announceFilter();
+});
 
 filterButtons.forEach((button) => {
   button.addEventListener("click", () => {
@@ -482,11 +551,7 @@ filterButtons.forEach((button) => {
       item.setAttribute("aria-pressed", String(selected));
     });
     renderReviews();
-    const count = getVisibleReviews().length;
-    const filterName = button.textContent.trim();
-    historyStatus.textContent = count > 0
-      ? `${filterName} 리뷰 ${count}개가 표시됩니다.`
-      : `${filterName} 리뷰가 없습니다. 다른 상태를 선택해 보세요.`;
+    announceFilter();
   });
 });
 
