@@ -15,6 +15,7 @@
   --on-blue: #ffffff;
   --lavender: #ebeaff;
   --periwinkle: #8078ff;
+  --focus-ring: #1c1c9c;
   --navy: #050632;
   --lime: #cfff5e;
   --danger: #9d243d;
@@ -145,7 +146,7 @@ h3 {
 }
 
 .main-nav a:focus {
-  outline: 3px solid var(--periwinkle);
+  outline: 3px solid var(--focus-ring);
   outline-offset: 3px;
 }
 
@@ -256,7 +257,7 @@ input[type="email"] {
 
 input[type="email"]:focus {
   border-color: var(--blue);
-  outline: 3px solid var(--periwinkle);
+  outline: 3px solid var(--focus-ring);
   outline-offset: 2px;
 }
 
@@ -282,7 +283,13 @@ button:hover {
 button:focus-visible,
 .button:focus-visible,
 .inline-options input:focus-visible {
-  outline: 3px solid var(--periwinkle);
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 3px;
+}
+
+/* 14주차: 모든 초점 대상(메뉴·버튼·입력칸·선택 요소)에 진한 공통 초점선 */
+:focus-visible {
+  outline: 3px solid var(--focus-ring);
   outline-offset: 3px;
 }
 
@@ -368,6 +375,7 @@ body.dark {
   --on-blue: #08143b;
   --lavender: #30365c;
   --periwinkle: #b2adff;
+  --focus-ring: #d8ff77;
   --navy: #050822;
   --lime: #d8ff77;
   --danger: #ff9baa;
@@ -689,7 +697,7 @@ textarea {
 
 textarea:focus {
   border-color: var(--blue);
-  outline: 3px solid var(--periwinkle);
+  outline: 3px solid var(--focus-ring);
   outline-offset: 2px;
 }
 
