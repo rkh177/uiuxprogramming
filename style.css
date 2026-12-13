@@ -1043,7 +1043,23 @@ textarea:focus {
 }
 
 /* 12주차 · 반응형 탐색 */
-.sidebar-cta { display: none; }
+/* 14주차: 시작 버튼은 모바일 첫 화면에서도 바로 보이게 항상 표시 */
+.sidebar-cta {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 48px;
+  margin: 14px 0;
+  padding: 12px 16px;
+  border-radius: 10px;
+  background: var(--blue);
+  color: var(--on-blue);
+  font-weight: 800;
+  text-align: center;
+  text-decoration: none;
+  word-break: keep-all;
+}
 
 @media (min-width: 601px) and (max-width: 900px) {
   .header-inner { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; }
@@ -1095,7 +1111,7 @@ textarea:focus {
   }
   .site-header h1 { font-size: 22px; color: #fff; }
   .site-header .eyebrow { color: var(--lime); }
-  .header-description { display: none; }
+  .header-description { font-size: 14px; line-height: 1.5; color: #d5d9f5; margin: 10px 0 0; }
   main, .site-footer { margin-left: 250px; margin-right: auto; }
 
   .sidebar-cta {
