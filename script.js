@@ -484,6 +484,13 @@ ratingSubmit.addEventListener("click", () => {
   ratingResultStars.textContent = "★".repeat(selectedRating) + "☆".repeat(5 - selectedRating);
   ratingResultComment.textContent = comment;
   ratingResult.hidden = false;
+  const target = reviews.find((r) => r.id === currentReviewId);
+  if (target) {
+    target.rating = selectedRating;
+    target.comment = comment;
+    saveReviews();
+    renderReviews();
+  }
   ratingDialog.close();
   ratingEditButton.focus();
 });
@@ -566,6 +573,8 @@ function saveReviews() {
 }
 
 let reviews = loadReviews();
+let currentReviewId = null; // 방금 저장한 리뷰 요청(평가를 연결할 대상)
+let openedReviewId = null; // 내용 보기가 펼쳐진 이력
 
 const filterButtons = document.querySelectorAll(".filter-button");
 const reviewList = document.querySelector("#review-list");
@@ -598,6 +607,7 @@ function todayString() {
 function addSavedReview(title) {
   const review = { id: "u" + Date.now(), title, complete: false, date: todayString() };
   reviews.unshift(review);
+  currentReviewId = review.id;
   saveReviews();
   renderReviews();
   return review;
@@ -608,6 +618,25 @@ function createText(tag, className, text) {
   el.className = className;
   el.textContent = text;
   return el;
+}
+
+function createReviewDetail(review) {
+  const detail = document.createElement("div");
+  detail.className = "review-detail";
+  const rating = Number(review.rating);
+  if (Number.isInteger(rating) && rating >= 1 && rating <= 5) {
+    const stars = createText("p", "review-detail-stars", "★".repeat(rating) + "☆".repeat(5 - rating));
+    stars.setAttribute("aria-label", `별점 ${rating}점`);
+    detail.append(
+      createText("p", "review-detail-label", "별점"),
+      stars,
+      createText("p", "review-detail-label", "평가 내용"),
+      createText("p", "review-detail-comment", review.comment || ""),
+    );
+  } else {
+    detail.append(createText("p", "review-detail-empty", "아직 등록된 평가가 없어요."));
+  }
+  return detail;
 }
 
 function createReviewCard(review) {
@@ -637,8 +666,10 @@ function createReviewCard(review) {
 
   const actions = document.createElement("div");
   actions.className = "review-actions";
-  const openButton = createText("button", "button button-secondary", "내용 보기");
+  const isOpen = review.id === openedReviewId;
+  const openButton = createText("button", "button button-secondary", isOpen ? "내용 닫기" : "내용 보기");
   openButton.type = "button";
+  openButton.setAttribute("aria-expanded", String(isOpen));
   openButton.dataset.action = "open";
   openButton.dataset.id = review.id;
   const toggleButton = createText(
@@ -651,6 +682,7 @@ function createReviewCard(review) {
   actions.append(openButton, toggleButton);
 
   card.append(top, dateEl, actions);
+  if (isOpen) card.append(createReviewDetail(review));
   return card;
 }
 
@@ -684,8 +716,12 @@ reviewList.addEventListener("click", (event) => {
   const review = reviews.find((r) => r.id === button.dataset.id);
   if (!review) return;
   if (button.dataset.action === "open") {
-    historyStatus.textContent =
-      `${review.title} · ${review.complete ? "완료" : "대기중"} · ${review.date}`;
+    openedReviewId = openedReviewId === review.id ? null : review.id;
+    renderReviews();
+    historyStatus.textContent = openedReviewId
+      ? `${review.title}의 내용을 펼쳤습니다.`
+      : `${review.title}의 내용을 접었습니다.`;
+    reviewList.querySelector(`button[data-action="open"][data-id="${review.id}"]`)?.focus();
     return;
   }
   if (button.dataset.action !== "toggle") return;
@@ -752,6 +788,7 @@ restartButton.addEventListener("click", () => {
   summaryDuration.textContent = "";
   summaryQna.textContent = "";
   setSubmitState(false, "");
+  currentReviewId = null;
   selectedRating = 0;
   updateStars(0);
   ratingComment.value = "";

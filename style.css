@@ -1190,3 +1190,41 @@ textarea:focus {
   border-color: var(--blue);
   background: var(--surface-soft);
 }
+
+/* 14주차: 리뷰 이력의 별점·평가 내용 */
+.review-detail {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+  font-size: 14px;
+}
+
+.review-detail p {
+  margin: 0;
+}
+
+.review-detail-label {
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.review-detail-stars {
+  color: #b45309;
+  font-size: 20px;
+  letter-spacing: 2px;
+}
+
+body.dark .review-detail-stars {
+  color: #ffd166;
+}
+
+.review-detail-comment {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.review-detail-empty {
+  color: var(--muted);
+}
