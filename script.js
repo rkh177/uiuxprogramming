@@ -419,6 +419,7 @@ reviewForm.addEventListener("submit", async (event) => {
     document.querySelector("#complete-message").textContent =
       `'${repoName}' 파일의 리뷰 요청을 저장했습니다. 필요하면 다시 설정할 수 있습니다.`;
     clearDraft();
+    addSavedReview(repoName);
     setSubmitState(false, "리뷰 요청이 저장되었습니다.");
     showStep(3);
   } catch {
@@ -534,24 +535,72 @@ navLinks.forEach((link) => {
   });
 });
 
-const reviews = [
+const historyKey = "review-history-v1";
+const sampleReviews = [
   { id: "r1", title: "src/components/Button.tsx", complete: true, date: "2026-11-10" },
   { id: "r2", title: "src/utils/auth.ts", complete: false, date: "2026-11-12" },
   { id: "r3", title: "src/api/client.ts", complete: true, date: "2026-11-14" },
 ];
 
+// 저장된 이력이 없으면 예시 이력으로 시작하고, 이후에는 저장한 요청과 함께 보관합니다.
+function loadReviews() {
+  try {
+    const raw = localStorage.getItem(historyKey);
+    if (raw === null) return sampleReviews.map((r) => ({ ...r }));
+    const list = JSON.parse(raw);
+    if (Array.isArray(list)) {
+      return list.filter((r) => r && typeof r.id === "string" && typeof r.title === "string");
+    }
+  } catch {
+    // 저장소를 읽지 못하면 예시 이력으로 시작합니다.
+  }
+  return sampleReviews.map((r) => ({ ...r }));
+}
+
+function saveReviews() {
+  try {
+    localStorage.setItem(historyKey, JSON.stringify(reviews));
+  } catch {
+    // 저장하지 못해도 현재 화면의 이력은 그대로 둡니다.
+  }
+}
+
+let reviews = loadReviews();
+
 const filterButtons = document.querySelectorAll(".filter-button");
 const reviewList = document.querySelector("#review-list");
 const historyEmpty = document.querySelector("#history-empty");
+const historyEmptyAll = document.querySelector("#history-empty-all");
 const historyStatus = document.querySelector("#history-status");
+const historyCount = document.querySelector("#history-count");
+const historyClear = document.querySelector("#history-clear");
+const historyOpenButton = document.querySelector("#history-open-button");
 let currentFilter = "all";
 
 function getVisibleReviews() {
-  return reviews.filter((r) => {
-    if (currentFilter === "all") return true;
-    if (currentFilter === "complete") return r.complete;
-    return !r.complete;
-  });
+  return reviews
+    .filter((r) => {
+      if (currentFilter === "all") return true;
+      if (currentFilter === "complete") return r.complete;
+      return !r.complete;
+    })
+    .sort((a, b) => String(b.date).localeCompare(String(a.date)));
+}
+
+function todayString() {
+  const now = new Date();
+  const month = String(now.getMonth() + 1).padStart(2, "0");
+  const day = String(now.getDate()).padStart(2, "0");
+  return `${now.getFullYear()}-${month}-${day}`;
+}
+
+// 저장에 성공한 리뷰 요청을 이력에 '대기중'으로 추가합니다(실제 분석은 시작되지 않음).
+function addSavedReview(title) {
+  const review = { id: "u" + Date.now(), title, complete: false, date: todayString() };
+  reviews.unshift(review);
+  saveReviews();
+  renderReviews();
+  return review;
 }
 
 function createText(tag, className, text) {
@@ -607,9 +656,15 @@ function createReviewCard(review) {
 
 function renderReviews() {
   const visible = getVisibleReviews();
+  const total = reviews.length;
   reviewList.replaceChildren();
-  historyEmpty.hidden = visible.length !== 0;
+  historyEmptyAll.hidden = total !== 0;
+  historyEmpty.hidden = total === 0 || visible.length !== 0;
   reviewList.hidden = visible.length === 0;
+  historyClear.hidden = total === 0;
+  historyCount.textContent = total === 0
+    ? "저장된 리뷰 이력이 없습니다."
+    : `전체 ${total}개 중 ${visible.length}개 표시`;
   visible.forEach((review) => {
     reviewList.append(createReviewCard(review));
   });
@@ -635,6 +690,7 @@ reviewList.addEventListener("click", (event) => {
   }
   if (button.dataset.action !== "toggle") return;
   review.complete = !review.complete;
+  saveReviews();
   renderReviews();
   announceFilter();
 });
@@ -650,6 +706,27 @@ filterButtons.forEach((button) => {
     renderReviews();
     announceFilter();
   });
+});
+
+historyClear.addEventListener("click", () => {
+  reviews = [];
+  saveReviews();
+  renderReviews();
+  historyStatus.textContent = "리뷰 이력을 모두 지웠습니다.";
+});
+
+historyOpenButton.addEventListener("click", () => {
+  currentFilter = "all";
+  filterButtons.forEach((item) => {
+    const selected = item.dataset.filter === "all";
+    item.classList.toggle("is-active", selected);
+    item.setAttribute("aria-pressed", String(selected));
+  });
+  renderReviews();
+  document.querySelector("#history").scrollIntoView();
+  const heading = document.querySelector("#history h2");
+  heading.tabIndex = -1;
+  heading.focus({ preventScroll: true });
 });
 
 renderReviews();
