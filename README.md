@@ -54,7 +54,7 @@
 
 ### 기말 최종 점검과 지적 사항 반영
 
-변경 비교(14주차 이전 → 최종): https://github.com/rkh177/uiuxprogramming/compare/0100769...4533b11
+변경 비교(14주차 이전 → 최종): https://github.com/rkh177/uiuxprogramming/compare/0100769...b12a4c7
 
 | 구분 | 개선 전 불편 | 개선 후 동작 | 커밋 |
 | --- | --- | --- | --- |
