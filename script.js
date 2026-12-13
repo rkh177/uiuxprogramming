@@ -333,7 +333,11 @@ repoInput.addEventListener("input", () => {
 });
 
 repoNext.addEventListener("click", () => {
-  if (validateRepo()) showStep(1);
+  if (validateRepo()) {
+    showStep(1);
+  } else {
+    repoInput.focus();
+  }
 });
 
 durationRange.addEventListener("input", () => {
