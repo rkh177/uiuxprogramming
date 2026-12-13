@@ -51,12 +51,35 @@ const agreeCheck = document.querySelector("#agreeCheck");
 const agreeMessage = document.querySelector("#agreeMessage");
 const startButton = document.querySelector("#startButton");
 
-function handleThemeClick() {
-  const isDark = document.body.classList.toggle("dark");
+const themeKey = "theme-v1";
 
+function applyTheme(isDark) {
+  document.body.classList.toggle("dark", isDark);
   themeButton.textContent = isDark
     ? "밝은 테마로 바꾸기"
     : "어두운 테마로 바꾸기";
+}
+
+function saveTheme(isDark) {
+  try {
+    localStorage.setItem(themeKey, isDark ? "dark" : "light");
+  } catch (error) {
+    // 저장소를 쓸 수 없어도 현재 화면의 테마는 바뀐 채로 둡니다.
+  }
+}
+
+function handleThemeClick() {
+  const isDark = !document.body.classList.contains("dark");
+  applyTheme(isDark);
+  saveTheme(isDark);
+}
+
+try {
+  if (localStorage.getItem(themeKey) === "dark") {
+    applyTheme(true);
+  }
+} catch (error) {
+  // 저장된 테마를 읽지 못하면 기본(밝은) 테마로 시작합니다.
 }
 
 themeButton.addEventListener("click", handleThemeClick);
