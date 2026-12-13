@@ -252,6 +252,8 @@ function showStep(index) {
   if (heading) {
     heading.tabIndex = -1;
     heading.focus({ preventScroll: true });
+    // 완료 화면은 결과 안내가 화면 밖에 남지 않도록 제목이 보이는 위치로 옮깁니다.
+    if (index === 3) heading.scrollIntoView({ block: "center" });
   }
   if (index <= 2) saveDraft();
 }
